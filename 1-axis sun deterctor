@@ -1,0 +1,53 @@
+#include <Servo.h>
+
+Servo solarServo;
+
+// -------- PIN DEFINE --------
+#define LDR_LEFT   D0     // Left LDR
+#define LDR_RIGHT  D1     // Right LDR
+#define SERVO_PIN  D5     // Servo motor
+#define SOLAR_PIN  D6     // Solar panel detect (optional)
+#define LED_PIN    D8     // LED (night / no light)
+
+// -------- VARIABLES --------
+int servoPos = 90;        // Center position
+
+void setup() {
+  pinMode(LDR_LEFT, INPUT);
+  pinMode(LDR_RIGHT, INPUT);
+  pinMode(SOLAR_PIN, INPUT);
+  pinMode(LED_PIN, OUTPUT);
+
+  solarServo.attach(SERVO_PIN);
+  solarServo.write(servoPos);
+}
+
+void loop() {
+
+  int leftLight  = digitalRead(LDR_LEFT);
+  int rightLight = digitalRead(LDR_RIGHT);
+
+  // 🌙 NO LIGHT DETECT (Night)
+  if (leftLight == LOW && rightLight == LOW) {
+    digitalWrite(LED_PIN, HIGH);   // LED ON
+    return;                        // servo stop
+  }
+
+  // ☀️ LIGHT PRESENT
+  digitalWrite(LED_PIN, LOW);      // LED OFF
+
+  // LEFT side brighter
+  if (leftLight == HIGH && rightLight == LOW) {
+    if (servoPos < 180) servoPos++;
+    solarServo.write(servoPos);
+  }
+
+  // RIGHT side brighter
+  else if (rightLight == HIGH && leftLight == LOW) {
+    if (servoPos > 0) servoPos--;
+    solarServo.write(servoPos);
+  }
+
+  delay(30);   // smooth movement
+}
+//love from Ayush sah 
